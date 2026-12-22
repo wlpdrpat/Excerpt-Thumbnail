@@ -109,9 +109,9 @@ class Excerpt_Thumbnail_Public {
 			}
 		}
 
-		// Exclusion behavior (legacy: only checked on category archives).
+		// Respect exclusions on the blog index and category archives.
 		$exclusion_csv = $this->opt( 'excerpt_thumbnail_exclusion', 'tfe_exclusion', '' );
-		if ( is_category() && $this->post_in_excluded_categories( $post->ID, $exclusion_csv ) ) {
+		if ( ( is_home() || is_category() ) && $this->post_in_excluded_categories( $post->ID, $exclusion_csv ) ) {
 			return $excerpt;
 		}
 
@@ -165,7 +165,7 @@ class Excerpt_Thumbnail_Public {
 		}
 
 		$exclusion_csv = $this->opt( 'excerpt_thumbnail_exclusion', 'tfe_exclusion', '' );
-		if ( is_category() && $this->post_in_excluded_categories( $post->ID, $exclusion_csv ) ) {
+		if ( ( is_home() || is_category() ) && $this->post_in_excluded_categories( $post->ID, $exclusion_csv ) ) {
 			return $content;
 		}
 
@@ -214,10 +214,24 @@ class Excerpt_Thumbnail_Public {
 		$excerpt = $post->post_excerpt;
 
 		if ( is_string( $excerpt ) && '' !== trim( $excerpt ) ) {
+			$excerpt = $this->maybe_replace_clinic_tokens( $excerpt );
 			return '<p>' . wp_kses_post( $excerpt ) . '</p>';
 		}
 
 		$raw = get_post_field( 'post_content', $post->ID );
+
+		/*
+		 * Clinic-token compatibility.
+		 *
+		 * The legacy version stripped shortcodes before creating the excerpt.
+		 * That removed content tokens such as [clinic], [city], and [state]
+		 * before the theme or MU plugin could replace them, leaving awkward text like
+		 * "At in ," in generated summaries.
+		 *
+		 * Replace known clinic tokens first, then strip any remaining shortcodes.
+		 */
+		$raw = $this->maybe_replace_clinic_tokens( $raw );
+
 		$raw = strip_shortcodes( $raw );
 		$raw = str_replace( ']]>', ']]&gt;', $raw );
 		$raw = wp_strip_all_tags( $raw );
@@ -231,6 +245,27 @@ class Excerpt_Thumbnail_Public {
 		);
 
 		return '<p>' . esc_html( $trimmed ) . $read_more . '</p>';
+	}
+
+	/**
+	 * Replace clinic tokens before excerpt generation strips shortcodes.
+	 *
+	 * This calls the WP Clinic Tokens MU plugin when available. If the MU plugin
+	 * is not installed yet, it falls back to do_shortcode() so legacy theme
+	 * shortcodes still have a chance to resolve.
+	 *
+	 * @since 1.0.1
+	 * @param string $content Content to process.
+	 * @return string
+	 */
+	private function maybe_replace_clinic_tokens( $content ) {
+		$content = (string) $content;
+
+		if ( function_exists( 'wp_clinic_tokens_replace' ) ) {
+			$content = wp_clinic_tokens_replace( $content );
+		}
+
+		return do_shortcode( $content );
 	}
 
 	/**
@@ -337,6 +372,8 @@ class Excerpt_Thumbnail_Public {
 			$alt = $fallback_alt;
 		}
 
+		// Resolve tokens before URL escaping can prepend a scheme to [url].
+		$src = $this->maybe_replace_clinic_tokens( $src );
 		return $this->img_tag( $src, $width, $height, $classes, $alt, $title );
 	}
 
@@ -392,7 +429,7 @@ class Excerpt_Thumbnail_Public {
 	}
 
 	/**
-	 * Category-exclusion check (applies on category archives).
+	 * Category-exclusion check for IDs, slugs, or names.
 	 *
 	 * @since 1.0.0
 	 * @param int    $post_id
@@ -404,11 +441,16 @@ class Excerpt_Thumbnail_Public {
 		if ( '' === $exclusion_csv ) {
 			return false;
 		}
-		$ids = array_filter( array_map( 'absint', preg_split( '/\s*,\s*/', $exclusion_csv, -1, PREG_SPLIT_NO_EMPTY ) ) );
-		if ( empty( $ids ) ) {
+		$terms = preg_split( '/\s*,\s*/', $exclusion_csv, -1, PREG_SPLIT_NO_EMPTY );
+		$terms = array_map( static function ( $term ) {
+			$term = trim( $term );
+			return ctype_digit( $term ) ? (int) $term : $term;
+		}, $terms );
+		$terms = array_filter( $terms );
+		if ( empty( $terms ) ) {
 			return false;
 		}
-		return has_term( $ids, 'category', $post_id );
+		return has_term( $terms, 'category', $post_id );
 	}
 
 	/**
@@ -540,6 +582,8 @@ class Excerpt_Thumbnail_Public {
 			return '';
 		}
 		$src = $imgs->item( 0 )->getAttribute( 'src' );
+		// Resolve the same content-image tokens before sanitizing the OG URL.
+		$src = $this->maybe_replace_clinic_tokens( $src );
 		return $src ? esc_url_raw( $src ) : '';
 	}
 }

@@ -3,7 +3,7 @@
  * Plugin Name: Excerpt Thumbnail
  * Plugin URI:  https://github.com/wlpdrpat/Excerpt-Thumbnail
  * Description: Safely adds a featured image thumbnail to post excerpts on archive, search, and home views. Rebuilt using the WordPress Plugin Boilerplate.
- * Version:     1.0.0
+ * Version:     1.0.3
  * Author:      Patrick Coleman
  * Author URI:  https://wellplanet.com
  * License:     GPLv2 or later
@@ -11,7 +11,7 @@
  * Text Domain: excerpt-thumbnail
  * Domain Path: /languages
  * Requires at least: 5.8
- * Tested up to: 6.8
+ * Tested up to: 7.1
  * Requires PHP: 7.4
  *
  * @package Excerpt_Thumbnail
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-define( 'EXCERPT_THUMBNAIL_VERSION', '1.0.0' );
+define( 'EXCERPT_THUMBNAIL_VERSION', '1.0.3' );
 define( 'EXCERPT_THUMBNAIL_SLUG', 'excerpt-thumbnail' );
 define( 'EXCERPT_THUMBNAIL_FILE', __FILE__ );
 define( 'EXCERPT_THUMBNAIL_DIR', plugin_dir_path( __FILE__ ) );

@@ -3,9 +3,9 @@ Contributors: wlpdrpat
 Donate link: https://wellplanet.com
 Tags: excerpt, thumbnail, featured image, archive, search
 Requires at least: 5.8
-Tested up to: 6.8
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -52,6 +52,20 @@ Enable **Modern Mode** in Settings. This ensures the plugin only modifies `the_e
 
 == Changelog ==
 
+= 1.0.3 =
+* Resolve content-image tokens before sanitizing thumbnail and Open Graph URLs.
+* Honor category exclusions on the blog index and accept category names, slugs, or IDs.
+
+= 1.0.2 =
+* Added automatic compatibility for Automatic Video Posts 5.2.7 on each site where it is active.
+* Fixed thumbnail rendering with numeric image-size arrays, named sizes and nested loops.
+* Preserved native featured images and used cached YouTube thumbnail URLs without server-side discovery during rendering.
+* Kept AVP video embedding, imports, settings and schedules intact. No metadata migration is performed.
+* Verified with WordPress 7.1.5 multisite and PHP 8.3.
+
+= 1.0.1 =
+* Preserved clinic/location tokens while preparing manual and generated summaries.
+
 = 1.0.0 =
 * Initial release of the redeveloped plugin.
 * Rebuilt on WordPress Plugin Boilerplate with full Settings API and uninstall cleanup.
@@ -59,6 +73,12 @@ Enable **Modern Mode** in Settings. This ensures the plugin only modifies `the_e
 * Preserved legacy behavior as default for parity with earlier versions.
 
 == Upgrade Notice ==
+
+= 1.0.3 =
+Fixes tokenized image URLs and category exclusions on the blog index.
+
+= 1.0.2 =
+Automatically fixes AVP 5.2.7 thumbnail compatibility without changing plugin activation, settings or stored media. Videos with no cached thumbnail use the normal content/default-image fallback.
 
 = 1.0.0 =
 Legacy behavior maintained by default. Use **Modern Mode** in Settings to restrict output to excerpts only.

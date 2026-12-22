@@ -55,6 +55,7 @@ class Excerpt_Thumbnail {
 		$this->set_locale();
 		$this->define_admin_hooks();
 		$this->define_public_hooks();
+		$this->define_compatibility_hooks();
 	}
 
 	/**
@@ -68,6 +69,7 @@ class Excerpt_Thumbnail {
 		require_once EXCERPT_THUMBNAIL_DIR . 'includes/class-excerpt-thumbnail-i18n.php';
 		require_once EXCERPT_THUMBNAIL_DIR . 'admin/class-excerpt-thumbnail-admin.php';
 		require_once EXCERPT_THUMBNAIL_DIR . 'public/class-excerpt-thumbnail-public.php';
+		require_once EXCERPT_THUMBNAIL_DIR . 'includes/class-excerpt-thumbnail-avp-compat.php';
 
 		$this->loader = new Excerpt_Thumbnail_Loader();
 	}
@@ -139,6 +141,13 @@ class Excerpt_Thumbnail {
 	 */
 	public function run() {
 		$this->loader->run();
+	}
+
+	/** Register the version-scoped AVP adapter after its public init callback. */
+	private function define_compatibility_hooks() {
+		$compat = new Excerpt_Thumbnail_AVP_Compat();
+		$this->loader->add_action( 'init', $compat, 'boot', 1 );
+		$this->loader->add_action( 'wp_loaded', $compat, 'boot', 0 );
 	}
 
 	/** @since 1.0.0 */

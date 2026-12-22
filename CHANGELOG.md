@@ -12,6 +12,23 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [1.0.3] — 2026-12-22
+
+### Fixed
+- Resolve clinic tokens in content image sources before URL escaping for excerpt thumbnails and Open Graph images.
+- Apply category exclusions on the blog index and retain support for category names, slugs, and IDs.
+
+## [1.0.2] — date not established
+
+### Changed
+- Added Automatic Video Posts 5.2.7 thumbnail compatibility and support for image sizes and nested loops.
+- Preserve native featured images and use cached YouTube thumbnails without server-side discovery during rendering.
+
+## [1.0.1] — date not established
+
+### Fixed
+- Preserve clinic and location tokens in manual and generated excerpts.
+
 ## [1.0.0] — 2025-09-03
 > Initial public release of the clean redevelopment. Legacy behavior preserved by default.  
 > **Note:** Version numbering reset from internal `3.0.0-dev` to `1.0.0` for first WordPress.org submission.

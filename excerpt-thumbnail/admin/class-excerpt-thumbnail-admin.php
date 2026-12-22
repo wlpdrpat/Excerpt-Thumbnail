@@ -197,7 +197,7 @@ class Excerpt_Thumbnail_Admin {
 
 		add_settings_field(
 			'excerpt_thumbnail_exclusion',
-			__( 'Exclude Categories (CSV of IDs)', 'excerpt-thumbnail' ),
+			__( 'Exclude Categories', 'excerpt-thumbnail' ),
 			[ $this, 'field_exclusion' ],
 			$this->page_slug,
 			'excerpt_thumbnail_main'
@@ -432,10 +432,10 @@ class Excerpt_Thumbnail_Admin {
 	public function field_exclusion() {
 		$value = $this->opt( 'excerpt_thumbnail_exclusion', 'tfe_exclusion', '' );
 		printf(
-			'<input type="text" id="excerpt_thumbnail_exclusion" name="excerpt_thumbnail_exclusion" value="%s" class="regular-text" placeholder="e.g. 2,7,15" />',
+			'<input type="text" id="excerpt_thumbnail_exclusion" name="excerpt_thumbnail_exclusion" value="%s" class="regular-text" placeholder="e.g. 2,office-news,Our Videos" />',
 			esc_attr( (string) $value )
 		);
-		echo '<p class="description">' . esc_html__( 'Enter category IDs to exclude (comma-separated).', 'excerpt-thumbnail' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Enter category IDs, slugs, or names, separated by commas. Applies on the blog index and category archives.', 'excerpt-thumbnail' ) . '</p>';
 	}
 
 	/**
@@ -551,7 +551,7 @@ class Excerpt_Thumbnail_Admin {
 	}
 
 	/**
-	 * Sanitize CSV of category IDs: "1,2,abc,3" -> "1,2,3".
+	 * Sanitize a comma-separated list of category IDs, slugs, or names.
 	 *
 	 * @since 1.0.0
 	 * @param mixed $value Raw value.
@@ -564,14 +564,13 @@ class Excerpt_Thumbnail_Admin {
 		$parts = preg_split( '/\s*,\s*/', $value, -1, PREG_SPLIT_NO_EMPTY );
 		$ids   = [];
 		foreach ( (array) $parts as $p ) {
-			$n = absint( $p );
-			if ( $n > 0 ) {
-				$ids[] = (string) $n;
+			$p = trim( sanitize_text_field( $p ) );
+			if ( '' !== $p ) {
+				$ids[] = $p;
 			}
 		}
-		// Ensure unique and sorted.
+		// Preserve the administrator's order while removing duplicates.
 		$ids = array_values( array_unique( $ids ) );
-		sort( $ids, SORT_NUMERIC );
 		return implode( ',', $ids );
 	}
 
